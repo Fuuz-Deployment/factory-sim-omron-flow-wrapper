@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "factory-sim-omron-flow-wrapper",
+  "name": "Factory Sim Omron Flow Wrapper",
+  "type": "app",
+  "tagline": "Devices and a live dashboard in Fuuz for the Omron NX / NJ / CP2E (OPC UA + Modbus TCP) simulator of the Factory Simulation Suite.",
+  "categories": [
+    "Manufacturing"
+  ],
+  "hosting": {
+    "cloud": {
+      "supported": true,
+      "minVersion": "",
+      "notes": "Needs the omron-nx simulator and its device gateway, paired as sims-gateway"
+    },
+    "onprem": {
+      "supported": true,
+      "minVersion": "",
+      "notes": "Needs the omron-nx simulator and its device gateway, paired as sims-gateway"
+    },
+    "edge": {
+      "supported": false,
+      "minVersion": "",
+      "notes": ""
+    }
+  },
+  "package": {
+    "asset": "*.fuuz"
+  },
+  "dependsOn": []
+}
