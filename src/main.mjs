@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { startSim } from '@plant-sim/sim-core';
+import { startSim } from '@fuuz-sims/sdk';
 import { OMRON_TYPES, defaultOmronType, parseAt } from './omron/types.mjs';
 import { spanOf, AREA_DEFAULTS } from './omron/memory.mjs';
 import { startModbus, modbusEnabled } from './modbus/server.mjs';

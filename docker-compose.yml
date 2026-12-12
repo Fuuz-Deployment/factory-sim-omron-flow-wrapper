@@ -2,8 +2,7 @@
 #   omron-nx102  NX102-9000 unit 1.68  172.30.0.45:4840 (OPC UA) / :502 (Modbus)   host 4945 / 5545   UI 7045
 #   omron-cp2e   CP2E-N30DT-D          172.30.0.46:502 (Modbus only)                host 5546          UI 7046
 # Other presets: omron-nj501-1500 (OPC UA + Modbus), omron-nx1p2-9024dt (Modbus only), via OMRON_NX102_PRESET / OMRON_CP2E_PRESET.
-# Runs alone:      docker compose -p plant-sims -f apps/omron-nx/docker-compose.yml up -d --build   (from sims/)
-# With every app:  docker compose up -d --build                                                   (from sims/)
+# Runs alone:      docker compose up -d --build   (from source, for development; the installer uses install/docker-compose.yml)
 #
 # On the plant-floor network: opc.tcp://172.30.0.45:4840/ (Basic256Sha256 or Aes, Sign / SignAndEncrypt,
 # user name login; anonymous prohibited as on a real CPU at unit 1.68) and Modbus TCP 172.30.0.45:502 /
@@ -11,8 +10,8 @@
 # OPC UA clients reconnect to the endpoint URL the server returns), localhost:5545 and localhost:5546.
 
 x-omron: &omron
-  build: { context: ../.., dockerfile: apps/omron-nx/Dockerfile }
-  image: plant-sim/omron-nx:0.1.0
+  build: .
+  image: plant-sim-omron-nx:dev
   # the image runs as the non-root `node` user; this lets it bind port 502 inside its own network namespace
   sysctls: { net.ipv4.ip_unprivileged_port_start: 0 }
   restart: unless-stopped
@@ -22,7 +21,7 @@ services:
     <<: *omron
     hostname: omron-nx102
     environment:
-      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # core/API.md § Access
+      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # @fuuz-sims/sdk core/API.md § Access
       SIM_API_TOKEN: ${SIM_API_TOKEN:-}
       PRESET: ${OMRON_NX102_PRESET:-omron-nx102-9000}
       DEVICE_NAME: ${OMRON_NX102_DEVICE_NAME:-}
@@ -48,7 +47,7 @@ services:
     <<: *omron
     hostname: omron-cp2e
     environment:
-      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # core/API.md § Access
+      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # @fuuz-sims/sdk core/API.md § Access
       SIM_API_TOKEN: ${SIM_API_TOKEN:-}
       PRESET: ${OMRON_CP2E_PRESET:-omron-cp2e-n30dt}
       DEVICE_NAME: ${OMRON_CP2E_DEVICE_NAME:-}

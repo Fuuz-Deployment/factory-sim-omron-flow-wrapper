@@ -1,4 +1,4 @@
-/* Independent client: pymodbus 3.x (sims/.venv-test) reads the blocks the Fuuz subscriptions use and writes a setpoint (skipped without it). */
+/* Independent client: pymodbus 3.x (.venv-test) reads the blocks the Fuuz subscriptions use and writes a setpoint (skipped without it). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { start, sleep, python, runPy } from './lib.mjs';
@@ -32,7 +32,7 @@ print(json.dumps({
 c.close()
 `;
 
-test('pymodbus: status block, setpoints and coils decode as the README map says; FC16 write; exceptions 01 / 02', { skip: PY ? false : 'python with pymodbus not installed (sims/.venv-test)' }, async () => {
+test('pymodbus: status block, setpoints and coils decode as the README map says; FC16 write; exceptions 01 / 02', { skip: PY ? false : 'python with pymodbus not installed (.venv-test)' }, async () => {
   const p = await start('omron-nx102-9000');
   try {
     p.sim.setDevice({ run: 'stop' }); p.sim.setSettings({ whenStopped: 'serve' });   /* frozen values for an exact compare */

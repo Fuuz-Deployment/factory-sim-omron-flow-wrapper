@@ -1,6 +1,6 @@
 {
-  "name": "@plant-sim/omron-nx",
-  "version": "0.1.0",
+  "name": ".",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Omron controller simulator: NX102 / NJ501 (built-in OPC UA server) with a Modbus TCP server program, NX1P2 and CP2E (Modbus TCP only) personas running a flow wrapper with checkweigher.",
@@ -14,10 +14,14 @@
     "make-preset": "node tools/make-preset.mjs"
   },
   "dependencies": {
-    "@plant-sim/sim-core": "0.1.0",
+    "@fuuz-sims/sdk": "https://github.com/Fuuz-Deployment/factory-sim-sdk/releases/download/v1.0.2/fuuz-sims-sdk-1.0.2.tgz",
     "node-opcua": "2.186.15"
   },
   "devDependencies": {
     "modbus-serial": "8.0.25"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Fuuz-Deployment/."
   }
 }

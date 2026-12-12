@@ -14,7 +14,7 @@ The controller has two faces:
 node src/main.mjs                                  # UI + API :8080, Modbus :502, OPC UA opc.tcp://localhost:4840/
 PRESET=omron-cp2e-n30dt node src/main.mjs          # another persona
 npm test                                            # from this folder (or: npm test -w @plant-sim/omron-nx from sims/)
-docker compose -p plant-sims -f apps/omron-nx/docker-compose.yml up -d --build    # from sims/
+docker compose up -d --build            # from source, on the plant-floor network
 ```
 
 Environment variables, in addition to the core's (`PRESET`, `STATE_FILE`, `UI_PORT`, `DEVICE_NAME`, `SEED`, `TIME_FACTOR`):

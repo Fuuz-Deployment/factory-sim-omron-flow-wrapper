@@ -83,7 +83,7 @@ async def main():
 asyncio.run(main())
 `;
 
-test('asyncua: Basic256Sha256 SignAndEncrypt + user name; tree, types, Operator write, Observer refused, anonymous refused', { skip: PY ? false : 'python with asyncua not installed (sims/.venv-test)' }, async () => {
+test('asyncua: Basic256Sha256 SignAndEncrypt + user name; tree, types, Operator write, Observer refused, anonymous refused', { skip: PY ? false : 'python with asyncua not installed (.venv-test)' }, async () => {
   const p = await start('omron-nx102-9000');
   const pki = path.join(p.tmp, 'asyncua-pki');
   fs.mkdirSync(pki, { recursive: true });
