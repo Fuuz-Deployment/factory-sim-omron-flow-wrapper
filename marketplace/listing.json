@@ -30,7 +30,16 @@
         "body": "Factory Sim Omron Flow Wrapper Package adds the devices, data flows and Omron Flow Wrapper Dashboard, already pointed at this simulator."
       }
     ],
-    "screenshots": []
+    "screenshots": [
+      {
+        "file": "images/photo-1.jpg",
+        "caption": "Reference photo: a sealing unit on a packaging machine. Photo: Zero Vo on Unsplash."
+      },
+      {
+        "file": "images/photo-2.jpg",
+        "caption": "Reference photo: baked goods on trays, ready for wrapping. Photo: Sina Reinartz on Unsplash."
+      }
+    ]
   },
   "pricing": {
     "model": "free",
