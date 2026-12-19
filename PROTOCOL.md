@@ -78,8 +78,8 @@ Enumerations are Int32.
   - Administrator → AuthenticatedUser + ConfigureAdmin + SecurityAdmin
 - Observer can Browse and Read. Operator and above can also Write. An Observer write gets
   **BadUserAccessDenied**. Every published variable has the same permissions.
-- Anonymous sessions get `settings.anonymousRole` (Observer by default). The plant-sim compose sets
-  Administrator through `OPCUA_ANONYMOUS_ROLE`; see README "Connecting Fuuz".
+- Anonymous sessions get `settings.anonymousRole` (Observer by default). install/sim.json sets
+  Administrator through `NX102_OPCUA_ANONYMOUS_ROLE`; see README "Connecting Fuuz".
 - With anonymous login off, node-opcua refuses ActivateSession with BadIdentityTokenInvalid or
   BadIdentityTokenRejected, depending on the client.
 - Test users (preset; change them in Protocol settings):
