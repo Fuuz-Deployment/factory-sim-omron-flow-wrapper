@@ -11,11 +11,14 @@ The controller has two faces:
 ## Run
 
 ```
-node src/main.mjs                                  # UI + API :8080, Modbus :502, OPC UA opc.tcp://localhost:4840/
+npm ci                                             # Node.js 22 or newer
+node src/main.mjs                                  # one controller: UI + API :8080, Modbus :502, OPC UA opc.tcp://localhost:4840/
 PRESET=omron-cp2e-n30dt node src/main.mjs          # another persona
-npm test                                            # from this folder (or: npm test -w @plant-sim/omron-nx from sims/)
-docker compose up -d --build            # from source, on the plant-floor network
+npm start                                          # node src/launch.mjs: the controllers named in INSTANCES (below)
+npm test                                           # the Python tests also want requirements.txt (see Tests)
 ```
+
+Port 502 needs administrator rights on Linux and macOS; set `MODBUS_PORT` to a higher port there.
 
 Environment variables, in addition to the core's (`PRESET`, `STATE_FILE`, `UI_PORT`, `DEVICE_NAME`, `SEED`, `TIME_FACTOR`):
 
@@ -27,17 +30,21 @@ Environment variables, in addition to the core's (`PRESET`, `STATE_FILE`, `UI_PO
 | `ADVERTISE_MODBUS_PORT` | `MODBUS_PORT` | Modbus port shown on the Device page |
 | `OPCUA_ADVERTISE_PORT` | `OPCUA_PORT` | OPC UA port shown on the Device page |
 | `OPCUA_ALT_HOSTS` | — | extra host names for the endpoint and certificate |
-| `OPCUA_ADVERTISED_ENDPOINTS` | — | endpoint URLs the server returns (Docker host ports) |
+| `OPCUA_ADVERTISED_ENDPOINTS` | — | extra endpoint URLs the server returns (e.g. behind a port forward) |
 | `PKI_DIR` | `<state dir>/pki` | OPC UA certificates |
 
-Compose starts two containers on the `plant-floor` network:
+### Two controllers in one process (`src/launch.mjs`)
 
-| Service | Preset | Plant-floor address | Host ports | UI |
-|---|---|---|---|---|
-| `omron-nx102` | `omron-nx102-9000` | 172.30.0.45: `opc.tcp://172.30.0.45:4840/` and Modbus `172.30.0.45:502` | OPC UA 4945, Modbus 5545 | 7045 |
-| `omron-cp2e` | `omron-cp2e-n30dt` | 172.30.0.46: Modbus `172.30.0.46:502` | Modbus 5546 | 7046 |
+`npm start` runs `src/launch.mjs`. `INSTANCES` names the controllers (a comma list); `<ID>_<NAME>` sets `<NAME>` for
+one of them only, and everything else applies to all. The first controller takes `UI_PORT`; the others need
+`<ID>_UI_PORT`. Each keeps its config and certificates in `<folder of STATE_FILE>/<id>/`. Without `INSTANCES` it runs
+one controller from the plain environment. The fuuz-sim app starts it with the environment in
+[install/sim.json](install/sim.json):
 
-From the PC the OPC UA endpoint is `opc.tcp://localhost:4945/`. The server advertises it, because OPC UA clients reconnect to the endpoint URL the server returns.
+| Id | Preset | UI | OPC UA | Modbus TCP | From the Fuuz gateway (in Docker) |
+|---|---|---|---|---|---|
+| `nx102` | `omron-nx102-9000` | 7045 | `opc.tcp://localhost:4945/` | `localhost:5545` | `opc.tcp://host.docker.internal:4945/`, `host.docker.internal:5545` |
+| `cp2e` | `omron-cp2e-n30dt` | 7046 | — | `localhost:5546` | `host.docker.internal:5546` |
 
 ## Personas (presets)
 
@@ -45,7 +52,7 @@ All four run the same program, with the same variables and AT addresses.
 
 | Preset | CPU | Unit version | OPC UA | Modbus TCP |
 |---|---|---|---|---|
-| `omron-nx102-9000` (default) | NX102-9000 | 1.68 | yes: Basic256Sha256 / Aes128 / Aes256, Sign and SignAndEncrypt, user name, anonymous prohibited (the plant-sim compose permits it, see Connecting Fuuz) | server program, D0-D32767, W0-W511, 4 connections |
+| `omron-nx102-9000` (default) | NX102-9000 | 1.68 | yes: Basic256Sha256 / Aes128 / Aes256, Sign and SignAndEncrypt, user name, anonymous prohibited (install/sim.json permits it, see Connecting Fuuz) | server program, D0-D32767, W0-W511, 4 connections |
 | `omron-nj501-1500` | NJ501-1500 | 1.67 | yes (same) | server program, same areas |
 | `omron-nx1p2-9024dt` | NX1P2-9024DT | 1.64 | **none** (the NX1P2 has no OPC UA server) | server program, D0-**D15999** |
 | `omron-cp2e-n30dt` | CP2E-N30DT-D | — | **none** | server FB (`serverFb: 'CP2E003'`): holding D0-**D14999**, coils W0.00-**W127.15**, FC 01/03/06/0F/10 only (no FC 05), **3** connections |
@@ -205,13 +212,13 @@ The stock gateway drivers are **opcuaClient** and **modbusTCP**. Generated wirin
 
 ### opcuaClient (NX102 or NJ501 persona)
 
-Fuuz connects **anonymously**, so no password is stored in Fuuz. The plant-sim compose starts the NX102 with Sysmac's
-"Anonymous login: Permit" (`OPCUA_ANONYMOUS=true`) and the anonymous role `Administrator` (read and write), as on units
-before NX102 1.63 / NJ501 1.62. On a real NX102 at 1.68 an anonymous session is an **Observer** and cannot write: set `OMRON_NX102_ANONYMOUS_ROLE=Observer` to get that, or `OMRON_NX102_ANONYMOUS=false` for the factory default
+Fuuz connects **anonymously**, so no password is stored in Fuuz. The fuuz-sim app starts the NX102 with Sysmac's
+"Anonymous login: Permit" (`NX102_OPCUA_ANONYMOUS=true` in install/sim.json) and the anonymous role `Administrator` (read and write), as on units
+before NX102 1.63 / NJ501 1.62. On a real NX102 at 1.68 an anonymous session is an **Observer** and cannot write: set `NX102_OPCUA_ANONYMOUS_ROLE=Observer` to get that, or `NX102_OPCUA_ANONYMOUS=false` for the factory default
 (anonymous prohibited, user name only). The presets themselves keep the factory default; the tests run against it.
 
 ```json
-{ "endpoint": "opc.tcp://172.30.0.45:4840/", "applicationName": "FuuzDeviceGateway",
+{ "endpoint": "opc.tcp://host.docker.internal:4945/", "applicationName": "FuuzDeviceGateway",
   "securityMode": "SignAndEncrypt", "securityPolicy": "Basic256Sha256", "userTokenType": "Anonymous" }
 ```
 
@@ -232,7 +239,7 @@ Each data change arrives as `{ topic, value: { value, nodeId } }`. For example:
 
 ### modbusTCP (any persona)
 
-Device configuration: `{ "host": "172.30.0.45", "port": 502, "scanRateSeconds": 1 }`. Use `172.30.0.46` for the CP2E. The driver has no unit-id setting, and the controller answers any unit id.
+Device configuration: `{ "host": "host.docker.internal", "port": 5545, "scanRateSeconds": 1 }`. Use port 5546 for the CP2E. The driver has no unit-id setting, and the controller answers any unit id.
 
 The CP2E's Modbus function block has no Write Single Coil (FC 05 gets exception 01), so a coil write to the CP2E must go out as Write Multiple Coils (FC 0F), even for one bit. Its holding registers stop at D14999.
 
@@ -259,17 +266,18 @@ Writes from Fuuz go to the set points D100-D117 (FC16, lower word first) and the
 
 ## Tests
 
-`npm test -w @plant-sim/omron-nx` runs five files:
+`npm test` runs six files:
 
 | File | Client | What it checks |
 |---|---|---|
 | `personas.test.mjs` | — | the persona settings, type map and memory areas |
+| `launch.test.mjs` | — | two controllers in one process (`src/launch.mjs`) |
 | `modbus.test.mjs` | modbus-serial and raw frames | the Modbus face |
 | `pymodbus.test.mjs` | pymodbus 3.x | the Modbus face, independently |
 | `opcua.test.mjs` | node-opcua client | the OPC UA face, as the Fuuz driver uses it |
 | `asyncua.test.mjs` | asyncua | the OPC UA face, independently, over Basic256Sha256 SignAndEncrypt |
 
-The Python tests use `sims/.venv-test` (or `SIMS_PYTHON`) and are skipped when the module is missing. `sims/tools/probe-stack.py` probes the running containers.
+The Python tests use `sims/.venv-test` (or `SIMS_PYTHON`) and are skipped when the module is missing. `sims/tools/probe-stack.py` probes the running simulators.
 
 ## Not simulated
 

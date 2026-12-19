@@ -2,6 +2,7 @@
  * Omron controller simulator: NX102 / NJ501 (Sysmac, built-in OPC UA server + a Modbus TCP server
  * program), NX1P2 and CP2E (Modbus TCP server program / function block only) personas running a
  * flow-wrapper cell. See ../README.md and ../PROTOCOL.md.
+ * One controller per process; src/launch.mjs runs several (INSTANCES).
  *
  * Environment (plus the core's: PRESET, STATE_FILE, UI_PORT, DEVICE_NAME, SEED, TIME_FACTOR):
  *   MODBUS_PORT (502)                       ADVERTISE_HOST / ADVERTISE_MODBUS_PORT  shown on the Device page
