@@ -29,7 +29,7 @@
   },
   "fuuz": {
     "package": "Plant Sim Omron Flow Wrapper",
-    "packageVersion": "1.0.3",
+    "packageVersion": "1.0.4",
     "dashboardRoute": "/simsOmron/plantSimOmronFlowWrapperDashboard",
     "devices": [
       "simsOmronNx102Modbus",
